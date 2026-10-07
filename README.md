@@ -1,6 +1,6 @@
 # Code211 Hackathon
 
-The Code211 website is a React/Vite site for the District 211 student hackathon on Saturday, January 23, 2027, at Hoffman Estates High School in the Media Center.
+The Code211 website is a React/Vite site for the District 211 student hackathon on Sunday, April 4, 2027, at Hoffman Estates High School in the Media Center.
 
 ## Run locally
 
@@ -111,8 +111,8 @@ When `GOOGLE_APPS_SCRIPT_URL` is missing in production, the API refuses to repor
 
 ## Event details
 
-- Event: Saturday, January 23, 2027
-- Registration closes: Wednesday, January 20, 2027
+- Event: Sunday, April 4, 2027
+- Registration closes: Wednesday, March 31, 2027
 - Location: Hoffman Estates High School, Media Center
 - Theme: TBD
 - Previous theme: Level Up
