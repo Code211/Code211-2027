@@ -5,15 +5,14 @@ type RegistrationInput = {
   email: string;
   school: string;
   teamName?: string | null;
+  teamCode?: string | null;
   teamSize: number;
   experience: string;
   tShirtSize: string;
   dietaryNeeds?: string | null;
 };
 
-const GOOGLE_APPS_SCRIPT_URL =
-  process.env.GOOGLE_APPS_SCRIPT_URL ??
-  "https://script.google.com/macros/s/AKfycbyHUJl9xrFjoGc3D_3iCTK4_XwIQhgtN7ELDo0YC_RVL-qpKEVKggu-r7APsTjeYFqM5A/exec";
+const GOOGLE_APPS_SCRIPT_URL = process.env.GOOGLE_APPS_SCRIPT_URL;
 
 const json = (statusCode: number, body: unknown) => ({
   statusCode,
@@ -87,6 +86,12 @@ export const handler: Handler = async (event) => {
         });
       }
 
+      if (!GOOGLE_APPS_SCRIPT_URL) {
+        return json(503, {
+          error: "Google Sheets delivery is not configured. Please contact the organizers.",
+        });
+      }
+
       /*
        * Create the exact payload expected by Google Apps Script.
        */
@@ -95,6 +100,7 @@ export const handler: Handler = async (event) => {
         name: body.name,
         email: body.email,
         teamName: body.teamName ?? "",
+        teamCode: body.teamCode ?? "",
         teamSize: body.teamSize,
         experience: body.experience,
         tShirtSize: body.tShirtSize,

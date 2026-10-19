@@ -32,7 +32,10 @@ import type {
   Team,
   TeamCreationInput,
   TeamCreationResponse,
-  TeamDeletionInput
+  TeamDeletionInput,
+  TeamManagement,
+  TeamManagementInput,
+  TeamUpdate
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -359,6 +362,78 @@ export const useCreateTeam = <TError = ErrorType<ErrorResponse>,
       return useMutation(getCreateTeamMutationOptions(options));
     }
 
+export const getUpdateTeamUrl = (id: number,) => {
+
+
+
+
+  return `/api/teams/${id}`
+}
+
+/**
+ * @summary Rename a team or change its member capacity with its PIN
+ */
+export const updateTeam = async (id: number,
+    teamUpdate: TeamUpdate, options?: RequestInit): Promise<Team> => {
+
+  return customFetch<Team>(getUpdateTeamUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(teamUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateTeamMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTeam>>, TError,{id: number;data: BodyType<TeamUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateTeam>>, TError,{id: number;data: BodyType<TeamUpdate>}, TContext> => {
+
+const mutationKey = ['updateTeam'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateTeam>>, {id: number;data: BodyType<TeamUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateTeam(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateTeamMutationResult = NonNullable<Awaited<ReturnType<typeof updateTeam>>>
+    export type UpdateTeamMutationBody = BodyType<TeamUpdate>
+    export type UpdateTeamMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Rename a team or change its member capacity with its PIN
+ */
+export const useUpdateTeam = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTeam>>, TError,{id: number;data: BodyType<TeamUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateTeam>>,
+        TError,
+        {id: number;data: BodyType<TeamUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateTeamMutationOptions(options));
+    }
+
 export const getDeleteTeamUrl = (id: number,) => {
 
 
@@ -429,6 +504,152 @@ export const useDeleteTeam = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getDeleteTeamMutationOptions(options));
+    }
+
+export const getManageTeamUrl = (id: number,) => {
+
+
+
+
+  return `/api/teams/${id}/manage`
+}
+
+/**
+ * @summary Verify team PIN and load its registration roster
+ */
+export const manageTeam = async (id: number,
+    teamManagementInput: TeamManagementInput, options?: RequestInit): Promise<TeamManagement> => {
+
+  return customFetch<TeamManagement>(getManageTeamUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(teamManagementInput)
+  }
+);}
+
+
+
+
+
+export const getManageTeamMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof manageTeam>>, TError,{id: number;data: BodyType<TeamManagementInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof manageTeam>>, TError,{id: number;data: BodyType<TeamManagementInput>}, TContext> => {
+
+const mutationKey = ['manageTeam'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof manageTeam>>, {id: number;data: BodyType<TeamManagementInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  manageTeam(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ManageTeamMutationResult = NonNullable<Awaited<ReturnType<typeof manageTeam>>>
+    export type ManageTeamMutationBody = BodyType<TeamManagementInput>
+    export type ManageTeamMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Verify team PIN and load its registration roster
+ */
+export const useManageTeam = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof manageTeam>>, TError,{id: number;data: BodyType<TeamManagementInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof manageTeam>>,
+        TError,
+        {id: number;data: BodyType<TeamManagementInput>},
+        TContext
+      > => {
+      return useMutation(getManageTeamMutationOptions(options));
+    }
+
+export const getRemoveTeamMemberUrl = (id: number,
+    registrationId: number,) => {
+
+
+
+
+  return `/api/teams/${id}/members/${registrationId}`
+}
+
+/**
+ * @summary Remove one registration from a team with its PIN
+ */
+export const removeTeamMember = async (id: number,
+    registrationId: number,
+    teamManagementInput: TeamManagementInput, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getRemoveTeamMemberUrl(id,registrationId),
+  {
+    ...options,
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(teamManagementInput)
+  }
+);}
+
+
+
+
+
+export const getRemoveTeamMemberMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeTeamMember>>, TError,{id: number;registrationId: number;data: BodyType<TeamManagementInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof removeTeamMember>>, TError,{id: number;registrationId: number;data: BodyType<TeamManagementInput>}, TContext> => {
+
+const mutationKey = ['removeTeamMember'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof removeTeamMember>>, {id: number;registrationId: number;data: BodyType<TeamManagementInput>}> = (props) => {
+          const {id,registrationId,data} = props ?? {};
+
+          return  removeTeamMember(id,registrationId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RemoveTeamMemberMutationResult = NonNullable<Awaited<ReturnType<typeof removeTeamMember>>>
+    export type RemoveTeamMemberMutationBody = BodyType<TeamManagementInput>
+    export type RemoveTeamMemberMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Remove one registration from a team with its PIN
+ */
+export const useRemoveTeamMember = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeTeamMember>>, TError,{id: number;registrationId: number;data: BodyType<TeamManagementInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof removeTeamMember>>,
+        TError,
+        {id: number;registrationId: number;data: BodyType<TeamManagementInput>},
+        TContext
+      > => {
+      return useMutation(getRemoveTeamMemberMutationOptions(options));
     }
 
 export const getListAnnouncementsUrl = () => {

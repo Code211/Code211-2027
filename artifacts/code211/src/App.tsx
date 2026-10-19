@@ -1,15 +1,15 @@
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
-import { useCreateRegistration, useCreateTeam, useDeleteTeam, useGetDashboardSummary, useListAnnouncements, useListTeams } from '@workspace/api-client-react';
-import type { Announcement, RegistrationInput, Team } from '@workspace/api-client-react';
+import { useCreateRegistration, useCreateTeam, useDeleteTeam, useGetDashboardSummary, useListAnnouncements, useListTeams, useManageTeam, useRemoveTeamMember, useUpdateTeam } from '@workspace/api-client-react';
+import type { Announcement, RegistrationInput, TeamManagement } from '@workspace/api-client-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter';
-import { ArrowRight, Bell, CalendarDays, Check, ChevronDown, Clock3, Code2, Instagram, Mail, MapPin, Menu as MenuIcon, Network, Search, Sparkles, Trophy, Users, X, Zap } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Bell, CalendarDays, Check, ChevronDown, Clock3, Code2, Instagram, LockKeyhole, Mail, MapPin, Menu as MenuIcon, Network, PencilLine, Search, ShieldCheck, Sparkles, Trash2, Trophy, Users, UsersRound, X, Zap } from 'lucide-react';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 
 const queryClient = new QueryClient();
-const EVENT_DATE = new Date('2027-04-04T08:00:00-05:00');
+const EVENT_DATE = new Date('2027-04-03T08:00:00-05:00');
 const REGISTRATION_CLOSE = new Date('2027-03-31T23:59:59-05:00');
 const EVENT_LOCATION = 'Hoffman Estates High School / Media Center';
 const CONTACT_EMAIL = 'hackathon.d211@gmail.com';
@@ -51,7 +51,7 @@ function Navbar() {
           ))}
         </nav>
         <div className="hidden items-center gap-3 md:flex">
-          <span className="mono hidden text-[10px] uppercase tracking-[.18em] text-muted-foreground lg:inline">Apr 4, 2027 / Hoffman Estates HS</span>
+          <span className="mono hidden text-[10px] uppercase tracking-[.18em] text-muted-foreground lg:inline">Apr 3, 2027 / Hoffman Estates HS</span>
           <Link href="/register" data-testid="link-nav-register" className="group flex items-center gap-2 rounded-full bg-foreground px-4 py-2.5 text-sm font-bold text-background transition-all hover:-translate-y-0.5 hover:bg-primary">
             Join the build <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
@@ -176,7 +176,7 @@ function QuoteCard({ label, quote, mark, dark = false }: { label: string; quote:
 }
 
 function About() {
-  return <Shell><PageIntro eyebrow="The brief / 01" title="A day to make your idea undeniable.">Code211 is a student-run hackathon for District 211 high school students, happening Sunday, April 4, 2027 at Hoffman Estates High School in the Media Center. No gatekeeping, no pitch-deck theater — just a focused day of building, learning, and showing what you can do.</PageIntro><main>
+  return <Shell><PageIntro eyebrow="The brief / 01" title="A day to make your idea undeniable.">Code211 is a student-run hackathon for District 211 high school students, happening Saturday, April 3, 2027 at Hoffman Estates High School in the Media Center. No gatekeeping, no pitch-deck theater — just a focused day of building, learning, and showing what you can do.</PageIntro><main>
     <section className="px-5 py-20 lg:px-8 lg:py-28"><div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-[.75fr_1.25fr]"><div><Eyebrow>How the day moves</Eyebrow><h2 className="display text-4xl font-bold leading-none tracking-[-.06em] sm:text-5xl">Structure for<br />maximum momentum.</h2></div><div className="space-y-0"><Step number="01" title="Arrive with a question" text="Kick off with a quick orientation, idea prompts, and the freedom to work on whatever pulls you in." /><Step number="02" title="Turn the spark into a build" text="Form a team or fly solo. Workshops and mentors are there when you need a new tool or a second pair of eyes." /><Step number="03" title="Demo the thing" text="At the finish line, share your project with judges and the room. Finished is better than perfect." /></div></div></section>
     <section className="bg-foreground px-5 py-20 text-background lg:px-8 lg:py-24"><div className="mx-auto max-w-7xl"><div className="grid gap-12 md:grid-cols-2"><div><Eyebrow color="text-primary">What is on the table</Eyebrow><h2 className="display max-w-md text-4xl font-bold leading-none tracking-[-.06em] sm:text-5xl">The good kind<br />of pressure.</h2></div><div className="grid gap-8 sm:grid-cols-2"><InfoBlock title="Prizes" text="Judged on creativity, usefulness, technical ambition, and the story behind the build. Details announced at kickoff." /><InfoBlock title="Who can attend" text="Any District 211 high school student, regardless of experience level. Bring your curiosity — we will handle the rest." /><InfoBlock title="What to bring" text="A laptop, charger, and water bottle. Food, internet, and the workspace are on us." /><InfoBlock title="This year's theme" text="TBD for now. Last year's theme was Level Up — the new challenge will be announced soon." /></div></div></div></section>
     <section className="px-5 py-20 lg:px-8"><div className="mx-auto flex max-w-7xl flex-col gap-8 rounded-[2rem] border border-foreground/10 bg-muted p-8 sm:p-12 md:flex-row md:items-center md:justify-between"><div><Eyebrow>Ready when you are</Eyebrow><h2 className="display text-4xl font-bold tracking-[-.06em]">Your idea does not<br />need permission.</h2></div><Link href="/register" data-testid="link-about-register" className="group flex w-fit items-center gap-2 rounded-full bg-foreground px-5 py-3 text-sm font-bold text-background">Take a seat <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" /></Link></div></section>
@@ -239,7 +239,7 @@ function Register() {
     if (new Date() > REGISTRATION_CLOSE) { setError('Registration is closed for this event.'); return; }
     create.mutate({ data: { ...form, teamId: form.teamId, dietaryNeeds: form.dietaryNeeds || null } }, { onSuccess: () => { setSubmitted(true); }, onError: (e: any) => setError(e?.response?.data?.error || 'We could not save your registration. Please check your details and try again.') });
   };
-  if (submitted) return <Shell><main className="grid min-h-[70dvh] place-items-center px-5 py-20"><div className="rise-in max-w-xl text-center"><div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-[5px_5px_0_hsl(var(--secondary))]"><Check className="size-8" /></div><Eyebrow>Registration received</Eyebrow><h1 className="display text-5xl font-bold leading-none tracking-[-.07em] sm:text-7xl">You are<br /><span className="text-primary">in the room.</span></h1><p className="mx-auto mt-6 max-w-md text-muted-foreground">Your registration was sent to the event organizers. Keep Sunday, April 4 open and watch the live board for updates.</p><div className="mt-8 flex justify-center gap-3"><Link href="/dashboard" data-testid="link-success-dashboard" className="rounded-full bg-foreground px-5 py-3 text-sm font-bold text-background">See the live board</Link><Link href="/" data-testid="link-success-home" className="rounded-full border px-5 py-3 text-sm font-bold">Back home</Link></div></div></main></Shell>;
+  if (submitted) return <Shell><main className="grid min-h-[70dvh] place-items-center px-5 py-20"><div className="rise-in max-w-xl text-center"><div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-[5px_5px_0_hsl(var(--secondary))]"><Check className="size-8" /></div><Eyebrow>Registration received</Eyebrow><h1 className="display text-5xl font-bold leading-none tracking-[-.07em] sm:text-7xl">You are<br /><span className="text-primary">in the room.</span></h1><p className="mx-auto mt-6 max-w-md text-muted-foreground">Your registration was sent to the event organizers. Keep Saturday, April 3 open and watch the live board for updates.</p><div className="mt-8 flex justify-center gap-3"><Link href="/dashboard" data-testid="link-success-dashboard" className="rounded-full bg-foreground px-5 py-3 text-sm font-bold text-background">See the live board</Link><Link href="/" data-testid="link-success-home" className="rounded-full border px-5 py-3 text-sm font-bold">Back home</Link></div></div></main></Shell>;
   return <Shell><PageIntro eyebrow="Claim your spot / 04" title="Put your name on the build.">Registration closes Wednesday, March 31, 2027. It takes about two minutes, and you do not need a project idea to sign up.</PageIntro><main className="px-5 py-16 lg:px-8 lg:py-24"><form onSubmit={submit} className="mx-auto max-w-4xl"><div className="grid gap-10 lg:grid-cols-[1fr_.7fr]"><div className="space-y-8"><FormSection label="About you"><div className="grid gap-5 sm:grid-cols-2"><Field label="Name" required value={form.name} onChange={(v) => update('name', v)} placeholder="Your full name" id="name" /><Field label="Email" required type="email" value={form.email} onChange={(v) => update('email', v)} placeholder="you@school.edu" id="email" /><SelectField label="School" required value={form.school} onChange={(v) => update('school', v)} id="school" options={schools} /></div></FormSection><FormSection label="Your crew"><div className="mb-5 flex rounded-xl bg-muted p-1"><button type="button" onClick={() => setTeamMode('join')} className={`flex-1 rounded-lg px-3 py-2 text-sm font-bold ${teamMode === 'join' ? 'bg-background shadow-sm' : 'text-muted-foreground'}`}>Join a team</button><button type="button" onClick={() => setTeamMode('create')} className={`flex-1 rounded-lg px-3 py-2 text-sm font-bold ${teamMode === 'create' ? 'bg-background shadow-sm' : 'text-muted-foreground'}`}>Create a team</button></div>{teamMode === 'create' ? <div className="rounded-2xl border border-primary/30 bg-primary/5 p-5"><div className="grid gap-5 sm:grid-cols-[1fr_130px]"><Field label="Team name" required value={newTeamName} onChange={setNewTeamName} placeholder="e.g. Team Rocket" id="newTeamName" /><SelectField label="Max members" value={newTeamSize} onChange={setNewTeamSize} id="newTeamSize" options={['1', '2', '3', '4']} /></div><button type="button" onClick={makeTeam} disabled={createTeam.isPending} className="mt-5 rounded-full bg-foreground px-4 py-2.5 text-sm font-bold text-background">{createTeam.isPending ? 'Creating…' : 'Create team'}</button>{createdPin && <p className="mt-4 text-sm"><strong>Deletion PIN: <span className="mono text-primary">{createdPin}</span></strong><br /><span className="text-muted-foreground">Save this PIN. You need it to delete the team.</span></p>}</div> : <div>{teams.isLoading ? <LoadingCards count={2} /> : teams.isError ? <ErrorState retry={() => teams.refetch()} /> : <SelectField label="Team" required value={form.teamId ? String(form.teamId) : ''} onChange={(v) => update('teamId', Number(v))} id="team" options={teams.data?.filter((team) => team.available).map((team) => `${team.id}::${team.name} - ${team.memberCount}/${team.maxMembers}`) || []} optionValues={teams.data?.filter((team) => team.available).map((team) => String(team.id))} />}</div>}</FormSection><FormSection label="Event details"><div className="grid gap-5 sm:grid-cols-2"><SelectField label="Experience level" value={form.experience} onChange={(v) => update('experience', v)} id="experience" options={['Just getting started', 'I have tried a few things', 'I build regularly', 'I am here to go further']} /><SelectField label="T-shirt size" required value={form.tShirtSize} onChange={(v) => update('tShirtSize', v)} id="tShirtSize" options={['Youth S', 'Youth M', 'Youth L', 'Adult S', 'Adult M', 'Adult L', 'Adult XL']} /></div></FormSection><FormSection label="Make yourself comfortable"><TextAreaField label="Dietary needs" value={form.dietaryNeeds || ''} onChange={(v) => update('dietaryNeeds', v)} placeholder="Let us know how to feed you well." id="dietaryNeeds" /></FormSection></div><aside className="lg:pl-8"><div className="sticky top-8 rounded-[1.5rem] bg-foreground p-6 text-background"><Eyebrow color="text-primary">Before you hit send</Eyebrow><ul className="space-y-5 text-sm leading-6 text-background/65"><li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-primary" />Registration is free for District 211 students.</li><li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-background/65" />No experience or project idea is required.</li><li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-primary" />Your shirt size helps us prepare your event swag.</li></ul>{error && <p className="mt-6 rounded-xl bg-destructive/20 p-3 text-sm text-red-200" data-testid="status-registration-error">{error}</p>}<button type="submit" disabled={create.isPending || !form.teamId} data-testid="button-submit-registration" className="group mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3.5 text-sm font-bold text-primary-foreground transition-transform hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-60">{create.isPending ? 'Saving registration…' : 'Submit registration'}<ArrowRight className="size-4 transition-transform group-hover:translate-x-1" /></button></div></aside></div></form></main></Shell>;
 }
 
@@ -254,7 +254,7 @@ function Dashboard() {
   const teams = useListTeams();
   const [tab, setTab] = useState<'all' | 'pinned'>('all');
   const news = useMemo(() => (announcements.data || []).filter((item) => tab === 'all' || item.isPinned), [announcements.data, tab]);
-  return <Shell><PageIntro eyebrow="Public signal / 05" title="The room, in real time.">The latest word from organizers and the event details that are ready to share — all in one place.</PageIntro><main className="px-5 py-16 lg:px-8 lg:py-24"><div className="mx-auto max-w-7xl"><div className="grid gap-4 sm:grid-cols-3"><Stat icon={<Users />} label="Registration status" value="OPEN" test="stat-registrations" /><Stat icon={<Network />} label="Event date" value="APR 04" test="stat-teams" /><Stat icon={<Bell />} label="Live updates" value={summary.isLoading ? '—' : String(summary.data?.announcementCount ?? 0)} test="stat-announcements" /></div><section className="mt-14"><div className="mb-6"><Eyebrow>Team roster</Eyebrow><h2 className="display text-3xl font-bold tracking-[-.05em]">Who is building.</h2></div>{teams.isLoading ? <LoadingCards count={3} /> : teams.isError ? <ErrorState retry={() => teams.refetch()} /> : teams.data?.length === 0 ? <div className="rounded-2xl border border-dashed p-8 text-sm text-muted-foreground">No teams yet. Be the first to start one.</div> : <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{teams.data?.map((team) => <div key={team.id} className="rounded-2xl border border-foreground/10 bg-card p-5"><div className="flex items-start justify-between gap-3"><h3 className="font-bold">{team.name}</h3><span className={`mono text-[10px] ${team.available ? 'text-primary' : 'text-muted-foreground'}`}>{team.memberCount}/{team.maxMembers}</span></div><div className="mt-4 h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, team.memberCount / team.maxMembers * 100)}%` }} /></div><p className="mt-2 text-xs text-muted-foreground">{team.available ? `${team.maxMembers - team.memberCount} spot${team.maxMembers - team.memberCount === 1 ? '' : 's'} open` : 'Team full'}</p></div>)}</div>}</section><div className="mt-14 grid gap-12 lg:grid-cols-[1.1fr_.9fr]"><section><div className="mb-6 flex items-end justify-between"><div><Eyebrow>From the organizers</Eyebrow><h2 className="display text-3xl font-bold tracking-[-.05em]">Fresh from the room.</h2></div><div className="flex rounded-full border border-foreground/10 p-1"><button type="button" onClick={() => setTab('all')} data-testid="button-news-all" className={`rounded-full px-3 py-1.5 text-xs font-bold ${tab === 'all' ? 'bg-foreground text-background' : ''}`}>All</button><button type="button" onClick={() => setTab('pinned')} data-testid="button-news-pinned" className={`rounded-full px-3 py-1.5 text-xs font-bold ${tab === 'pinned' ? 'bg-foreground text-background' : ''}`}>Pinned</button></div></div>{announcements.isLoading ? <LoadingCards /> : announcements.isError ? <ErrorState retry={() => announcements.refetch()} /> : news.length === 0 ? <div className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">No announcements yet. The first update will land here.</div> : <div className="space-y-3">{news.map((item) => <AnnouncementCard key={item.id} item={item} />)}</div>}</section><aside><div className="rounded-[1.5rem] bg-foreground p-6 text-background"><div className="flex items-center justify-between"><Eyebrow color="text-primary">Next event</Eyebrow><CalendarDays className="size-5 text-primary" /></div><h2 className="mt-6 text-2xl font-bold leading-tight">Sunday, April 4, 2027</h2><p className="mt-3 text-sm leading-6 text-background/60">Hoffman Estates High School, Media Center</p><div className="mono mt-7 flex items-center gap-2 text-xs text-primary"><MapPin className="size-4" />Schedule: TBD</div></div><div className="mt-5 rounded-2xl border border-foreground/10 bg-muted p-5"><div className="flex items-center gap-2 text-sm font-bold"><span className="size-2 rounded-full bg-primary blink" />Live board</div><p className="mt-2 text-sm leading-6 text-muted-foreground">Keep this page open during the build day for changes and announcements.</p><Link href="/schedule" data-testid="link-dashboard-schedule" className="mt-4 flex items-center gap-2 text-sm font-bold underline underline-offset-4">View schedule <ArrowRight className="size-4" /></Link></div></aside></div></div></main></Shell>;
+  return <Shell><PageIntro eyebrow="Public signal / 05" title="The room, in real time.">The latest word from organizers and the event details that are ready to share — all in one place.</PageIntro><main className="px-5 py-16 lg:px-8 lg:py-24"><div className="mx-auto max-w-7xl"><div className="grid gap-4 sm:grid-cols-3"><Stat icon={<Users />} label="Registration status" value="OPEN" test="stat-registrations" /><Stat icon={<Network />} label="Event date" value="APR 03" test="stat-teams" /><Stat icon={<Bell />} label="Live updates" value={summary.isLoading ? '—' : String(summary.data?.announcementCount ?? 0)} test="stat-announcements" /></div><section className="mt-14"><div className="mb-6"><Eyebrow>Team roster</Eyebrow><h2 className="display text-3xl font-bold tracking-[-.05em]">Who is building.</h2></div>{teams.isLoading ? <LoadingCards count={3} /> : teams.isError ? <ErrorState retry={() => teams.refetch()} /> : teams.data?.length === 0 ? <div className="rounded-2xl border border-dashed p-8 text-sm text-muted-foreground">No teams yet. Be the first to start one.</div> : <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{teams.data?.map((team) => <div key={team.id} className="rounded-2xl border border-foreground/10 bg-card p-5"><div className="flex items-start justify-between gap-3"><h3 className="font-bold">{team.name}</h3><span className={`mono text-[10px] ${team.available ? 'text-primary' : 'text-muted-foreground'}`}>{team.memberCount}/{team.maxMembers}</span></div><div className="mt-4 h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, team.memberCount / team.maxMembers * 100)}%` }} /></div><p className="mt-2 text-xs text-muted-foreground">{team.available ? `${team.maxMembers - team.memberCount} spot${team.maxMembers - team.memberCount === 1 ? '' : 's'} open` : 'Team full'}</p></div>)}</div>}</section><div className="mt-14 grid gap-12 lg:grid-cols-[1.1fr_.9fr]"><section><div className="mb-6 flex items-end justify-between"><div><Eyebrow>From the organizers</Eyebrow><h2 className="display text-3xl font-bold tracking-[-.05em]">Fresh from the room.</h2></div><div className="flex rounded-full border border-foreground/10 p-1"><button type="button" onClick={() => setTab('all')} data-testid="button-news-all" className={`rounded-full px-3 py-1.5 text-xs font-bold ${tab === 'all' ? 'bg-foreground text-background' : ''}`}>All</button><button type="button" onClick={() => setTab('pinned')} data-testid="button-news-pinned" className={`rounded-full px-3 py-1.5 text-xs font-bold ${tab === 'pinned' ? 'bg-foreground text-background' : ''}`}>Pinned</button></div></div>{announcements.isLoading ? <LoadingCards /> : announcements.isError ? <ErrorState retry={() => announcements.refetch()} /> : news.length === 0 ? <div className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">No announcements yet. The first update will land here.</div> : <div className="space-y-3">{news.map((item) => <AnnouncementCard key={item.id} item={item} />)}</div>}</section><aside><div className="rounded-[1.5rem] bg-foreground p-6 text-background"><div className="flex items-center justify-between"><Eyebrow color="text-primary">Next event</Eyebrow><CalendarDays className="size-5 text-primary" /></div><h2 className="mt-6 text-2xl font-bold leading-tight">Saturday, April 3, 2027</h2><p className="mt-3 text-sm leading-6 text-background/60">Hoffman Estates High School, Media Center</p><div className="mono mt-7 flex items-center gap-2 text-xs text-primary"><MapPin className="size-4" />Schedule: TBD</div></div><div className="mt-5 rounded-2xl border border-foreground/10 bg-muted p-5"><div className="flex items-center gap-2 text-sm font-bold"><span className="size-2 rounded-full bg-primary blink" />Live board</div><p className="mt-2 text-sm leading-6 text-muted-foreground">Keep this page open during the build day for changes and announcements.</p><Link href="/schedule" data-testid="link-dashboard-schedule" className="mt-4 flex items-center gap-2 text-sm font-bold underline underline-offset-4">View schedule <ArrowRight className="size-4" /></Link></div></aside></div></div></main></Shell>;
 }
 
 function Stat({ icon, label, value, test }: { icon: React.ReactNode; label: string; value: string; test: string }) { return <div className="rounded-2xl border border-foreground/10 bg-card p-5"><div className="flex items-center justify-between text-primary [&>svg]:size-5">{icon}<span className="mono text-[10px] text-muted-foreground">LIVE</span></div><p className="display mt-8 text-4xl font-bold tracking-[-.06em]" data-testid={test}>{value}</p><p className="mt-1 text-sm text-muted-foreground">{label}</p></div>; }
@@ -262,21 +262,250 @@ function AnnouncementCard({ item }: { item: Announcement }) { return <article cl
 
 function ManageTeam() {
   const teams = useListTeams();
-  const remove = useDeleteTeam();
+  const removeTeam = useDeleteTeam();
+  const unlock = useManageTeam();
+  const updateTeam = useUpdateTeam();
+  const removeMember = useRemoveTeamMember();
   const cache = useQueryClient();
   const [teamId, setTeamId] = useState('');
   const [pin, setPin] = useState('');
+  const [management, setManagement] = useState<TeamManagement | null>(null);
+  const [nameDraft, setNameDraft] = useState('');
+  const [capacityDraft, setCapacityDraft] = useState('');
+  const [pendingAction, setPendingAction] = useState<{ kind: 'delete' } | { kind: 'remove-member'; registrationId: number; name: string } | null>(null);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  const deleteSelected = (e: React.FormEvent) => {
-    e.preventDefault(); setError(''); setMessage('');
-    if (!teamId || !/^\d{4}$/.test(pin)) { setError('Select a team and enter its four-digit PIN.'); return; }
-    remove.mutate({ id: Number(teamId), data: { deletionPin: pin } }, {
-      onSuccess: () => { setMessage('Team deleted. Its registrations were removed too.'); setTeamId(''); setPin(''); teams.refetch(); cache.invalidateQueries({ queryKey: ['/api/dashboard'] }); },
-      onError: (e: any) => setError(e?.response?.data?.error || 'We could not delete that team. Please try again.'),
+  const invalidateTeamData = () => {
+    void cache.invalidateQueries({ queryKey: teams.queryKey });
+    void cache.invalidateQueries({ queryKey: ['/api/dashboard'] });
+  };
+  const selectTeam = (value: string) => {
+    setTeamId(value);
+    setPin('');
+    setManagement(null);
+    setError('');
+    setMessage('');
+    setPendingAction(null);
+  };
+  const unlockTeam = (event: React.FormEvent) => {
+    event.preventDefault();
+    setError('');
+    setMessage('');
+    if (!teamId || !/^\d{4}$/.test(pin)) {
+      setError('Select a team and enter its four-digit PIN.');
+      return;
+    }
+    unlock.mutate({ id: Number(teamId), data: { deletionPin: pin } }, {
+      onSuccess: (result) => {
+        setManagement(result);
+        setNameDraft(result.name);
+        setCapacityDraft(String(result.maxMembers));
+      },
+      onError: (e: any) => setError(e?.response?.data?.error || 'We could not verify that PIN. Please try again.'),
     });
   };
-  return <Shell><PageIntro eyebrow="Team admin / 06" title="Manage your team.">Use the deletion PIN you received when the team was created. Deleting a team is permanent and also removes its registrations.</PageIntro><main className="px-5 py-16 lg:px-8 lg:py-24"><form onSubmit={deleteSelected} className="mx-auto max-w-xl rounded-[1.5rem] border border-foreground/10 bg-card p-6 sm:p-8"><div className="space-y-6">{teams.isLoading ? <LoadingCards count={2} /> : teams.isError ? <ErrorState retry={() => teams.refetch()} /> : <SelectField label="Team" required value={teamId} onChange={setTeamId} id="manage-team" options={teams.data?.map((team) => `${team.id}::${team.name} — ${team.memberCount}/${team.maxMembers}`) || []} optionValues={teams.data?.map((team) => String(team.id))} />}<Field label="Four-digit deletion PIN" required type="password" value={pin} onChange={setPin} placeholder="0000" id="deletionPin" /><p className="text-sm leading-6 text-muted-foreground">This action cannot be undone. Team members will need to register again after deletion.</p>{error && <p className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive" data-testid="status-team-delete-error">{error}</p>}{message && <p className="rounded-xl bg-primary/15 p-3 text-sm font-semibold text-foreground" data-testid="status-team-delete-success">{message}</p>}<button type="submit" disabled={remove.isPending} data-testid="button-delete-team" className="w-full rounded-xl bg-destructive px-5 py-3.5 text-sm font-bold text-destructive-foreground disabled:opacity-60">{remove.isPending ? 'Deleting…' : 'Delete team'}</button></div></form></main></Shell>;
+  const saveTeamSettings = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!management) return;
+    setError('');
+    setMessage('');
+    updateTeam.mutate({
+      id: management.id,
+      data: { deletionPin: pin, name: nameDraft, maxMembers: Number(capacityDraft) },
+    }, {
+      onSuccess: (updated) => {
+        setManagement((current) => current ? { ...current, name: updated.name, maxMembers: updated.maxMembers } : current);
+        setNameDraft(updated.name);
+        setCapacityDraft(String(updated.maxMembers));
+        setMessage('Team details saved.');
+        invalidateTeamData();
+      },
+      onError: (e: any) => setError(e?.response?.data?.error || 'We could not update the team. Please try again.'),
+    });
+  };
+  const confirmPendingAction = () => {
+    if (!management || !pendingAction) return;
+    setError('');
+    setMessage('');
+    if (pendingAction.kind === 'delete') {
+      removeTeam.mutate({ id: management.id, data: { deletionPin: pin } }, {
+        onSuccess: () => {
+          setMessage('Team deleted. Its remaining team registrations were removed.');
+          setTeamId('');
+          setPin('');
+          setManagement(null);
+          setPendingAction(null);
+          invalidateTeamData();
+        },
+        onError: (e: any) => {
+          setError(e?.response?.data?.error || 'We could not delete the team. Please try again.');
+          setPendingAction(null);
+        },
+      });
+      return;
+    }
+    removeMember.mutate({
+      id: management.id,
+      registrationId: pendingAction.registrationId,
+      data: { deletionPin: pin },
+    }, {
+      onSuccess: () => {
+        setManagement((current) => current ? {
+          ...current,
+          members: current.members.filter((member) => member.registrationId !== pendingAction.registrationId),
+        } : current);
+        setMessage(`${pendingAction.name} was removed from the team. Their registration remains on file.`);
+        setPendingAction(null);
+        invalidateTeamData();
+      },
+      onError: (e: any) => {
+        setError(e?.response?.data?.error || 'We could not remove that member. Please try again.');
+        setPendingAction(null);
+      },
+    });
+  };
+  const selectedTeam = teams.data?.find((team) => team.id === Number(teamId));
+  const busy = unlock.isPending || updateTeam.isPending || removeTeam.isPending || removeMember.isPending;
+
+  return <Shell>
+    <PageIntro eyebrow="Team admin / 06" title="Your team, under your control.">Use the four-digit PIN shown when your team was created to unlock its roster and settings.</PageIntro>
+    <main className="px-5 py-12 lg:px-8 lg:py-16">
+      <div className="mx-auto max-w-7xl">
+        {message && <div className="mb-5 flex items-center gap-2 rounded-xl border border-primary/25 bg-primary/10 px-4 py-3 text-sm font-semibold" role="status"><Check className="size-4 text-primary" />{message}</div>}
+        {teams.isLoading ? <LoadingCards count={2} /> : teams.isError ? <ErrorState retry={() => teams.refetch()} /> : !teams.data?.length ? (
+          <div className="mx-auto max-w-xl rounded-3xl border border-dashed border-foreground/20 bg-card p-10 text-center">
+            <UsersRound className="mx-auto size-8 text-muted-foreground" />
+            <h2 className="display mt-4 text-2xl font-bold">No teams to manage</h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">Create or join a team during registration and keep its PIN somewhere safe.</p>
+          </div>
+        ) : (
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,.8fr)]">
+            <section className="overflow-hidden rounded-3xl border border-foreground/10 bg-card shadow-[var(--shadow-sm)]">
+              <div className="flex items-center justify-between gap-4 border-b border-foreground/10 px-5 py-5 sm:px-7">
+                <div>
+                  <p className="mono text-[10px] uppercase tracking-[.16em] text-muted-foreground">{management ? 'Team settings' : 'PIN protected'}</p>
+                  <h2 className="display mt-1 text-2xl font-bold tracking-[-.04em]">{management ? 'Your team' : 'Unlock team controls'}</h2>
+                </div>
+                <div className={`flex size-11 items-center justify-center rounded-xl ${management ? 'bg-primary/15 text-primary' : 'bg-secondary text-secondary-foreground'}`}>
+                  {management ? <ShieldCheck className="size-5" /> : <LockKeyhole className="size-5" />}
+                </div>
+              </div>
+              <div className="px-5 py-6 sm:px-7 sm:py-7">
+                <SelectField
+                  label="Select team"
+                  required
+                  value={teamId}
+                  onChange={selectTeam}
+                  id="manage-team"
+                  options={teams.data?.map((team) => `${team.id}::${team.name} — ${team.memberCount}/${team.maxMembers}`) || []}
+                  optionValues={teams.data?.map((team) => String(team.id))}
+                />
+                {!management ? (
+                  <form onSubmit={unlockTeam} className="mt-6">
+                    <label className="block">
+                      <span className="mb-2 block text-sm font-bold">Four-digit team PIN</span>
+                      <input
+                        type="password"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        pattern="[0-9]{4}"
+                        maxLength={4}
+                        required
+                        value={pin}
+                        onChange={(event) => { setPin(event.target.value.replace(/\D/g, '').slice(0, 4)); setError(''); }}
+                        placeholder="••••"
+                        aria-label="Four-digit team PIN"
+                        aria-describedby="team-pin-help"
+                        className="h-12 w-full rounded-xl border border-foreground/15 bg-background px-4 font-mono text-lg tracking-[.3em] outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/15"
+                      />
+                    </label>
+                    <p id="team-pin-help" className="mt-2 text-xs leading-5 text-muted-foreground">This is the PIN shown after team creation, not your school account password.</p>
+                    {error && <p className="mt-4 rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" role="alert" data-testid="status-team-management-error">{error}</p>}
+                    <button type="submit" disabled={busy || !teamId || pin.length !== 4} data-testid="button-unlock-team" className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3.5 text-sm font-extrabold text-primary-foreground shadow-[0_4px_0_hsl(var(--primary)/.45)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50">
+                      {unlock.isPending ? 'Checking PIN…' : 'Unlock team'} <ArrowRight className="size-4" />
+                    </button>
+                  </form>
+                ) : (
+                  <div className="mt-6 space-y-7">
+                    <form onSubmit={saveTeamSettings} className="rounded-2xl border border-foreground/10 bg-muted/60 p-4 sm:p-5">
+                      <div className="grid gap-4 sm:grid-cols-[1fr_160px]">
+                        <label className="block">
+                          <span className="mono text-[10px] uppercase tracking-[.14em] text-muted-foreground">Team name</span>
+                          <span className="mt-2 flex gap-2">
+                            <input required minLength={3} maxLength={25} value={nameDraft} onChange={(event) => setNameDraft(event.target.value)} aria-label="Team name" className="h-11 min-w-0 flex-1 rounded-lg border border-foreground/15 bg-card px-3 text-sm font-bold outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
+                            <span className="flex size-11 items-center justify-center rounded-lg bg-background text-primary"><PencilLine className="size-4" /></span>
+                          </span>
+                        </label>
+                        <SelectField label="Capacity" value={capacityDraft} onChange={setCapacityDraft} id="team-capacity" options={['1', '2', '3', '4']} />
+                      </div>
+                      <div className="mt-4 flex flex-col justify-between gap-3 border-t border-foreground/10 pt-4 sm:flex-row sm:items-center">
+                        <span className="mono text-xs text-muted-foreground">{management.members.length} / {management.maxMembers} members</span>
+                        <button type="submit" disabled={busy || !nameDraft.trim()} data-testid="button-save-team-settings" className="rounded-xl bg-secondary px-4 py-2.5 text-xs font-bold text-secondary-foreground transition hover:bg-secondary/90 disabled:opacity-50">{updateTeam.isPending ? 'Saving…' : 'Save team details'}</button>
+                      </div>
+                    </form>
+                    {error && <p className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" role="alert" data-testid="status-team-management-error">{error}</p>}
+                    <section>
+                      <div className="mb-3 flex items-end justify-between gap-3">
+                        <div><h3 className="display text-lg font-bold">Team members</h3><p className="mt-1 text-xs text-muted-foreground">Remove a member from this team's roster.</p></div>
+                        <span className="mono text-[10px] uppercase tracking-[.12em] text-muted-foreground">{management.members.length} listed</span>
+                      </div>
+                      {management.members.length ? (
+                        <ul className="divide-y divide-foreground/10 rounded-xl border border-foreground/10 px-4">
+                          {management.members.map((member) => (
+                            <li key={member.registrationId} className="flex items-center justify-between gap-3 py-3">
+                              <div className="min-w-0">
+                                <p className="truncate text-sm font-bold">{member.name}</p>
+                                <p className="mt-0.5 text-xs text-muted-foreground">{member.school}</p>
+                              </div>
+                              <button type="button" onClick={() => setPendingAction({ kind: 'remove-member', registrationId: member.registrationId, name: member.name })} disabled={busy} aria-label={`Remove ${member.name} from team`} className="shrink-0 rounded-lg border border-foreground/10 px-3 py-2 text-xs font-bold text-muted-foreground transition hover:border-destructive/30 hover:bg-destructive/5 hover:text-destructive disabled:opacity-50">Remove</button>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : <div className="rounded-xl border border-dashed border-foreground/20 bg-muted/40 px-4 py-6 text-center text-sm text-muted-foreground">No members are currently on this team.</div>}
+                    </section>
+                    <div className="flex flex-col justify-between gap-3 border-t border-foreground/10 pt-5 sm:flex-row sm:items-center">
+                      <p className="max-w-md text-xs leading-5 text-muted-foreground">Deleting a team permanently removes its remaining team registrations.</p>
+                      <button type="button" onClick={() => setPendingAction({ kind: 'delete' })} disabled={busy} data-testid="button-delete-team" className="inline-flex items-center justify-center gap-2 rounded-xl border border-destructive/30 bg-background px-4 py-3 text-xs font-bold text-destructive transition hover:bg-destructive/5 disabled:opacity-50"><Trash2 className="size-4" />Delete team</button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </section>
+            <aside className="flex flex-col gap-5">
+              <section className="relative overflow-hidden rounded-3xl bg-secondary p-5 text-secondary-foreground shadow-[var(--shadow-md)] sm:p-6">
+                <div className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full border border-background/10" />
+                <div className="relative flex items-start justify-between gap-4">
+                  <div><p className="mono text-[10px] uppercase tracking-[.17em] text-secondary-foreground/60">Selected team</p><h2 className="display mt-2 text-2xl font-bold">{management?.name || selectedTeam?.name || 'Choose a team'}</h2></div>
+                  <span className="flex size-10 items-center justify-center rounded-xl bg-background/10 text-primary"><UsersRound className="size-5" /></span>
+                </div>
+                <div className="relative mt-6 grid grid-cols-2 gap-3">
+                  <div className="rounded-xl border border-background/10 bg-background/[.06] p-3.5"><p className="mono text-[9px] uppercase tracking-[.14em] text-secondary-foreground/55">Roster</p><p className="display mt-1 text-2xl font-bold">{management?.members.length ?? selectedTeam?.memberCount ?? 0}<span className="ml-1 text-sm font-medium text-secondary-foreground/60">/ {management?.maxMembers ?? selectedTeam?.maxMembers ?? 0}</span></p></div>
+                  <div className="rounded-xl border border-background/10 bg-background/[.06] p-3.5"><p className="mono text-[9px] uppercase tracking-[.14em] text-secondary-foreground/55">Access</p><p className="mt-2 flex items-center gap-2 text-xs font-bold"><span className={`size-2 rounded-full ${management ? 'bg-primary' : 'bg-background/40'}`} />{management ? 'Unlocked' : 'PIN protected'}</p></div>
+                </div>
+              </section>
+              <section className="rounded-3xl border border-foreground/10 bg-card p-5 sm:p-6">
+                <div className="flex items-start gap-3"><div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary"><ShieldCheck className="size-5" /></div><div><h2 className="display text-base font-bold">Your PIN protects these changes</h2><p className="mt-2 text-xs leading-6 text-muted-foreground">Only someone with the team's PIN can view its roster, change capacity, rename it, remove members, or delete the team.</p></div></div>
+              </section>
+            </aside>
+          </div>
+        )}
+      </div>
+    </main>
+    {pendingAction && management && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/65 p-4 backdrop-blur-sm">
+        <section role="alertdialog" aria-modal="true" aria-labelledby="manage-confirm-title" aria-describedby="manage-confirm-copy" className="w-full max-w-md rounded-3xl border border-foreground/10 bg-card p-6 shadow-[var(--shadow-md)] sm:p-7">
+          <div className="flex size-11 items-center justify-center rounded-2xl bg-destructive/10 text-destructive"><AlertTriangle className="size-5" /></div>
+          <p className="mono mt-5 text-[10px] uppercase tracking-[.16em] text-destructive">{pendingAction.kind === 'delete' ? 'Permanent action' : 'Roster change'}</p>
+          <h2 id="manage-confirm-title" className="display mt-2 text-2xl font-bold tracking-[-.04em]">{pendingAction.kind === 'delete' ? `Delete ${management.name}?` : `Remove ${pendingAction.name}?`}</h2>
+          <p id="manage-confirm-copy" className="mt-3 text-sm leading-6 text-muted-foreground">{pendingAction.kind === 'delete' ? 'This permanently removes the team and its remaining team registrations. This cannot be undone.' : 'This removes the member from this team roster. Their registration details remain on file.'}</p>
+          <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" onClick={() => setPendingAction(null)} className="rounded-xl border border-foreground/15 px-4 py-3 text-xs font-bold hover:bg-muted">Cancel</button>
+            <button type="button" onClick={confirmPendingAction} disabled={busy} className="inline-flex items-center justify-center gap-2 rounded-xl bg-destructive px-4 py-3 text-xs font-bold text-destructive-foreground disabled:opacity-60">{pendingAction.kind === 'delete' ? <Trash2 className="size-4" /> : <UsersRound className="size-4" />}{busy ? 'Working…' : pendingAction.kind === 'delete' ? 'Delete permanently' : 'Remove member'}</button>
+          </div>
+        </section>
+      </div>
+    )}
+  </Shell>;
 }
 
 function Router() {

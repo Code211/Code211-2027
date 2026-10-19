@@ -22,3 +22,7 @@ export * from './team';
 export * from './teamCreationInput';
 export * from './teamCreationResponse';
 export * from './teamDeletionInput';
+export * from './teamManagement';
+export * from './teamManagementInput';
+export * from './teamMember';
+export * from './teamUpdate';

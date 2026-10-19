@@ -1,6 +1,6 @@
 # Code211 Hackathon
 
-The Code211 website is a React/Vite site for the District 211 student hackathon on Sunday, April 4, 2027, at Hoffman Estates High School in the Media Center.
+The Code211 website is a React/Vite site for the District 211 student hackathon on Saturday, April 3, 2027, at Hoffman Estates High School in the Media Center.
 
 ## Run locally
 
@@ -109,9 +109,11 @@ For the current Replit setup, `DATABASE_SOURCE=replit` is configured. The app th
 
 When `GOOGLE_APPS_SCRIPT_URL` is missing in production, the API refuses to report a successful registration even though the Postgres record is retained. If Sheets is temporarily unavailable, the API likewise reports the sync failure and asks organizers to avoid duplicate resubmission.
 
+Every registration is stored in PostgreSQL and forwarded to Google Sheets. The Sheets payload includes the existing registration fields plus a stable `teamCode` in the form `D211-000123`, derived from the database team ID. Sheets is an append-only copy; team edits, member removal, or team deletion are not retroactively applied to existing Sheet rows.
+
 ## Event details
 
-- Event: Sunday, April 4, 2027
+- Event: Saturday, April 3, 2027
 - Registration closes: Wednesday, March 31, 2027
 - Location: Hoffman Estates High School, Media Center
 - Theme: TBD

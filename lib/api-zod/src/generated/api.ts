@@ -94,6 +94,42 @@ export const CreateTeamResponse = zod.object({
 
 
 /**
+ * @summary Rename a team or change its member capacity with its PIN
+ */
+export const UpdateTeamParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const updateTeamBodyDeletionPinRegExp = new RegExp('^[0-9]{4}$');
+export const updateTeamBodyNameMin = 3;
+export const updateTeamBodyNameMax = 25;
+
+
+export const updateTeamBodyNameRegExp = new RegExp('^[A-Za-z0-9 -]+$');
+export const updateTeamBodyMaxMembersMax = 4;
+
+
+
+export const UpdateTeamBody = zod.object({
+  "deletionPin": zod.string().regex(updateTeamBodyDeletionPinRegExp),
+  "name": zod.string().min(updateTeamBodyNameMin).max(updateTeamBodyNameMax).regex(updateTeamBodyNameRegExp).optional(),
+  "maxMembers": zod.number().min(1).max(updateTeamBodyMaxMembersMax).optional()
+})
+
+export const updateTeamResponseMaxMembersMax = 4;
+
+
+
+export const UpdateTeamResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "maxMembers": zod.number().min(1).max(updateTeamResponseMaxMembersMax),
+  "memberCount": zod.number(),
+  "available": zod.boolean()
+})
+
+
+/**
  * @summary Delete a team with its four-digit PIN
  */
 export const DeleteTeamParams = zod.object({
@@ -108,6 +144,50 @@ export const DeleteTeamBody = zod.object({
 })
 
 export const DeleteTeamResponse = zod.void()
+
+
+/**
+ * @summary Verify team PIN and load its registration roster
+ */
+export const ManageTeamParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const manageTeamBodyDeletionPinRegExp = new RegExp('^[0-9]{4}$');
+
+
+export const ManageTeamBody = zod.object({
+  "deletionPin": zod.string().regex(manageTeamBodyDeletionPinRegExp)
+})
+
+export const ManageTeamResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "maxMembers": zod.number(),
+  "members": zod.array(zod.object({
+  "registrationId": zod.number(),
+  "name": zod.string(),
+  "school": zod.string()
+}))
+})
+
+
+/**
+ * @summary Remove one registration from a team with its PIN
+ */
+export const RemoveTeamMemberParams = zod.object({
+  "id": zod.coerce.number(),
+  "registrationId": zod.coerce.number()
+})
+
+export const removeTeamMemberBodyDeletionPinRegExp = new RegExp('^[0-9]{4}$');
+
+
+export const RemoveTeamMemberBody = zod.object({
+  "deletionPin": zod.string().regex(removeTeamMemberBodyDeletionPinRegExp)
+})
+
+export const RemoveTeamMemberResponse = zod.void()
 
 
 /**

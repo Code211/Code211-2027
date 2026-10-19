@@ -81,6 +81,40 @@ export interface TeamDeletionInput {
   deletionPin: string;
 }
 
+export interface TeamManagementInput {
+  /** @pattern ^[0-9]{4}$ */
+  deletionPin: string;
+}
+
+export interface TeamUpdate {
+  /** @pattern ^[0-9]{4}$ */
+  deletionPin: string;
+  /**
+     * @minLength 3
+     * @maxLength 25
+     * @pattern ^[A-Za-z0-9 -]+$
+     */
+  name?: string;
+  /**
+     * @minimum 1
+     * @maximum 4
+     */
+  maxMembers?: number;
+}
+
+export interface TeamMember {
+  registrationId: number;
+  name: string;
+  school: string;
+}
+
+export interface TeamManagement {
+  id: number;
+  name: string;
+  maxMembers: number;
+  members: TeamMember[];
+}
+
 export interface Announcement {
   id: number;
   title: string;

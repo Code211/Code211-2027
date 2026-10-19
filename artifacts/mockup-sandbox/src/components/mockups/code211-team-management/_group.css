@@ -1,0 +1,37 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --background: 220 14% 95%;
+  --foreground: 222 42% 8%;
+  --border: 220 10% 80%;
+  --input: 220 10% 80%;
+  --ring: 25 94% 53%;
+  --card: 220 18% 99%;
+  --card-foreground: 222 42% 8%;
+  --card-border: 220 10% 84%;
+  --popover: 220 18% 99%;
+  --popover-foreground: 222 42% 8%;
+  --popover-border: 220 10% 84%;
+  --primary: 25 94% 53%;
+  --primary-foreground: 222 42% 8%;
+  --secondary: 220 52% 18%;
+  --secondary-foreground: 220 18% 98%;
+  --muted: 220 12% 89%;
+  --muted-foreground: 220 10% 38%;
+  --accent: 31 100% 88%;
+  --accent-foreground: 222 42% 8%;
+  --destructive: 2 77% 52%;
+  --destructive-foreground: 0 0% 100%;
+  --app-font-sans: 'Manrope', sans-serif;
+  --app-font-mono: 'DM Mono', monospace;
+  --radius: 1rem;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--app-font-sans); }
+.display { font-family: 'Space Grotesk', sans-serif; }
+.mono { font-family: var(--app-font-mono); }
+.grid-paper {
+  background-image: linear-gradient(hsl(var(--foreground) / .05) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--foreground) / .05) 1px, transparent 1px);
+  background-size: 32px 32px;
+}

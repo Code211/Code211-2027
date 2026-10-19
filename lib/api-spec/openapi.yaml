@@ -18,6 +18,8 @@ tags:
     description: Schedule and workshop content
   - name: dashboard
     description: Registration dashboard summary
+  - name: teams
+    description: Team signup and PIN-managed team operations
 paths:
   /healthz:
     get:
@@ -100,6 +102,53 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
   /teams/{id}:
+    patch:
+      operationId: updateTeam
+      tags: [teams]
+      summary: Rename a team or change its member capacity with its PIN
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeamUpdate"
+      responses:
+        "200":
+          description: Team updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Team"
+        "400":
+          description: Invalid team update
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Incorrect PIN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Team not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Duplicate team name or capacity below current membership
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
     delete:
       operationId: deleteTeam
       tags: [teams]
@@ -125,8 +174,75 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /teams/{id}/manage:
+    post:
+      operationId: manageTeam
+      tags: [teams]
+      summary: Verify team PIN and load its registration roster
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeamManagementInput"
+      responses:
+        "200":
+          description: Team and roster after PIN verification
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamManagement"
+        "401":
+          description: Incorrect PIN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
         "404":
           description: Team not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /teams/{id}/members/{registrationId}:
+    delete:
+      operationId: removeTeamMember
+      tags: [teams]
+      summary: Remove one registration from a team with its PIN
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: registrationId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeamManagementInput"
+      responses:
+        "204":
+          description: Registration removed from team
+        "401":
+          description: Incorrect PIN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Team or registration not found
           content:
             application/json:
               schema:
@@ -360,6 +476,53 @@ components:
           type: string
           pattern: "^[0-9]{4}$"
       required: [deletionPin]
+    TeamManagementInput:
+      type: object
+      properties:
+        deletionPin:
+          type: string
+          pattern: "^[0-9]{4}$"
+      required: [deletionPin]
+    TeamUpdate:
+      type: object
+      properties:
+        deletionPin:
+          type: string
+          pattern: "^[0-9]{4}$"
+        name:
+          type: string
+          minLength: 3
+          maxLength: 25
+          pattern: "^[A-Za-z0-9 -]+$"
+        maxMembers:
+          type: integer
+          minimum: 1
+          maximum: 4
+      required: [deletionPin]
+    TeamMember:
+      type: object
+      properties:
+        registrationId:
+          type: integer
+        name:
+          type: string
+        school:
+          type: string
+      required: [registrationId, name, school]
+    TeamManagement:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        maxMembers:
+          type: integer
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/TeamMember"
+      required: [id, name, maxMembers, members]
     Announcement:
       type: object
       properties:
