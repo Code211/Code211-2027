@@ -222,25 +222,194 @@ function Register() {
   const [newTeamName, setNewTeamName] = useState('');
   const [newTeamSize, setNewTeamSize] = useState('4');
   const [createdPin, setCreatedPin] = useState('');
+  const [createdTeamId, setCreatedTeamId] = useState<number | null>(null);
   const teams = useListTeams();
   const create = useCreateRegistration();
   const createTeam = useCreateTeam();
   const update = (key: keyof FormState, value: string | number | null) => setForm((current) => ({ ...current, [key]: value }));
+  const hasPinForSelectedTeam = Boolean(createdPin && createdTeamId === form.teamId);
+
   const makeTeam = () => {
     setError('');
+    setCreatedPin('');
+    setCreatedTeamId(null);
     createTeam.mutate({ data: { name: newTeamName, maxMembers: Number(newTeamSize) } }, {
-      onSuccess: (team) => { setCreatedPin(team.deletionPin); setForm((current) => ({ ...current, teamId: team.id })); setTeamMode('join'); teams.refetch(); },
+      onSuccess: (team) => {
+        setCreatedPin(team.deletionPin);
+        setCreatedTeamId(team.id);
+        setForm((current) => ({ ...current, teamId: team.id }));
+        setTeamMode('join');
+        teams.refetch();
+      },
       onError: (e: any) => setError(e?.response?.data?.error || 'We could not create that team.'),
     });
   };
+
   const submit = (e: React.FormEvent) => {
-    e.preventDefault(); setError('');
-    if (!form.name || !form.email || !form.school || !form.tShirtSize || !form.teamId) { setError('Choose or create a team before submitting.'); return; }
-    if (new Date() > REGISTRATION_CLOSE) { setError('Registration is closed for this event.'); return; }
-    create.mutate({ data: { ...form, teamId: form.teamId, dietaryNeeds: form.dietaryNeeds || null } }, { onSuccess: () => { setSubmitted(true); }, onError: (e: any) => setError(e?.response?.data?.error || 'We could not save your registration. Please check your details and try again.') });
+    e.preventDefault();
+    setError('');
+    if (!form.name || !form.email || !form.school || !form.tShirtSize || !form.teamId) {
+      setError('Choose or create a team before submitting.');
+      return;
+    }
+    if (new Date() > REGISTRATION_CLOSE) {
+      setError('Registration is closed for this event.');
+      return;
+    }
+    create.mutate(
+      { data: { ...form, teamId: form.teamId, dietaryNeeds: form.dietaryNeeds || null } },
+      {
+        onSuccess: () => setSubmitted(true),
+        onError: (e: any) => setError(e?.response?.data?.error || 'We could not save your registration. Please check your details and try again.'),
+      },
+    );
   };
-  if (submitted) return <Shell><main className="grid min-h-[70dvh] place-items-center px-5 py-20"><div className="rise-in max-w-xl text-center"><div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-[5px_5px_0_hsl(var(--secondary))]"><Check className="size-8" /></div><Eyebrow>Registration received</Eyebrow><h1 className="display text-5xl font-bold leading-none tracking-[-.07em] sm:text-7xl">You are<br /><span className="text-primary">in the room.</span></h1><p className="mx-auto mt-6 max-w-md text-muted-foreground">Your registration was sent to the event organizers. Keep Saturday, April 3 open and watch the live board for updates.</p><div className="mt-8 flex justify-center gap-3"><Link href="/dashboard" data-testid="link-success-dashboard" className="rounded-full bg-foreground px-5 py-3 text-sm font-bold text-background">See the live board</Link><Link href="/" data-testid="link-success-home" className="rounded-full border px-5 py-3 text-sm font-bold">Back home</Link></div></div></main></Shell>;
-  return <Shell><PageIntro eyebrow="Claim your spot / 04" title="Put your name on the build.">Registration closes Wednesday, March 31, 2027. It takes about two minutes, and you do not need a project idea to sign up.</PageIntro><main className="px-5 py-16 lg:px-8 lg:py-24"><form onSubmit={submit} className="mx-auto max-w-4xl"><div className="grid gap-10 lg:grid-cols-[1fr_.7fr]"><div className="space-y-8"><FormSection label="About you"><div className="grid gap-5 sm:grid-cols-2"><Field label="Name" required value={form.name} onChange={(v) => update('name', v)} placeholder="Your full name" id="name" /><Field label="Email" required type="email" value={form.email} onChange={(v) => update('email', v)} placeholder="you@school.edu" id="email" /><SelectField label="School" required value={form.school} onChange={(v) => update('school', v)} id="school" options={schools} /></div></FormSection><FormSection label="Your crew"><div className="mb-5 flex rounded-xl bg-muted p-1"><button type="button" onClick={() => setTeamMode('join')} className={`flex-1 rounded-lg px-3 py-2 text-sm font-bold ${teamMode === 'join' ? 'bg-background shadow-sm' : 'text-muted-foreground'}`}>Join a team</button><button type="button" onClick={() => setTeamMode('create')} className={`flex-1 rounded-lg px-3 py-2 text-sm font-bold ${teamMode === 'create' ? 'bg-background shadow-sm' : 'text-muted-foreground'}`}>Create a team</button></div>{teamMode === 'create' ? <div className="rounded-2xl border border-primary/30 bg-primary/5 p-5"><div className="grid gap-5 sm:grid-cols-[1fr_130px]"><Field label="Team name" required value={newTeamName} onChange={setNewTeamName} placeholder="e.g. Team Rocket" id="newTeamName" /><SelectField label="Max members" value={newTeamSize} onChange={setNewTeamSize} id="newTeamSize" options={['1', '2', '3', '4']} /></div><button type="button" onClick={makeTeam} disabled={createTeam.isPending} className="mt-5 rounded-full bg-foreground px-4 py-2.5 text-sm font-bold text-background">{createTeam.isPending ? 'Creating…' : 'Create team'}</button>{createdPin && <p className="mt-4 text-sm"><strong>Deletion PIN: <span className="mono text-primary">{createdPin}</span></strong><br /><span className="text-muted-foreground">Save this PIN. You need it to delete the team.</span></p>}</div> : <div>{teams.isLoading ? <LoadingCards count={2} /> : teams.isError ? <ErrorState retry={() => teams.refetch()} /> : <SelectField label="Team" required value={form.teamId ? String(form.teamId) : ''} onChange={(v) => update('teamId', Number(v))} id="team" options={teams.data?.filter((team) => team.available).map((team) => `${team.id}::${team.name} - ${team.memberCount}/${team.maxMembers}`) || []} optionValues={teams.data?.filter((team) => team.available).map((team) => String(team.id))} />}</div>}</FormSection><FormSection label="Event details"><div className="grid gap-5 sm:grid-cols-2"><SelectField label="Experience level" value={form.experience} onChange={(v) => update('experience', v)} id="experience" options={['Just getting started', 'I have tried a few things', 'I build regularly', 'I am here to go further']} /><SelectField label="T-shirt size" required value={form.tShirtSize} onChange={(v) => update('tShirtSize', v)} id="tShirtSize" options={['Youth S', 'Youth M', 'Youth L', 'Adult S', 'Adult M', 'Adult L', 'Adult XL']} /></div></FormSection><FormSection label="Make yourself comfortable"><TextAreaField label="Dietary needs" value={form.dietaryNeeds || ''} onChange={(v) => update('dietaryNeeds', v)} placeholder="Let us know how to feed you well." id="dietaryNeeds" /></FormSection></div><aside className="lg:pl-8"><div className="sticky top-8 rounded-[1.5rem] bg-foreground p-6 text-background"><Eyebrow color="text-primary">Before you hit send</Eyebrow><ul className="space-y-5 text-sm leading-6 text-background/65"><li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-primary" />Registration is free for District 211 students.</li><li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-background/65" />No experience or project idea is required.</li><li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-primary" />Your shirt size helps us prepare your event swag.</li></ul>{error && <p className="mt-6 rounded-xl bg-destructive/20 p-3 text-sm text-red-200" data-testid="status-registration-error">{error}</p>}<button type="submit" disabled={create.isPending || !form.teamId} data-testid="button-submit-registration" className="group mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3.5 text-sm font-bold text-primary-foreground transition-transform hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-60">{create.isPending ? 'Saving registration…' : 'Submit registration'}<ArrowRight className="size-4 transition-transform group-hover:translate-x-1" /></button></div></aside></div></form></main></Shell>;
+
+  if (submitted) {
+    return (
+      <Shell>
+        <main className="grid min-h-[70dvh] place-items-center px-5 py-20">
+          <div className="rise-in max-w-xl text-center">
+            <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-[5px_5px_0_hsl(var(--secondary))]">
+              <Check className="size-8" />
+            </div>
+            <Eyebrow>Registration received</Eyebrow>
+            <h1 className="display text-5xl font-bold leading-none tracking-[-.07em] sm:text-7xl">
+              You are<br /><span className="text-primary">in the room.</span>
+            </h1>
+            <p className="mx-auto mt-6 max-w-md text-muted-foreground">
+              Your registration was sent to the event organizers. Keep Saturday, April 3 open and watch the live board for updates.
+            </p>
+            {hasPinForSelectedTeam ? (
+              <div className="mx-auto mt-8 max-w-md rounded-2xl bg-foreground p-6 text-left text-background">
+                <p className="mono text-[10px] uppercase tracking-[.18em] text-primary">Your team management PIN</p>
+                <p className="mono mt-3 text-4xl font-bold tracking-[.2em] text-primary" data-testid="text-registration-team-pin">{createdPin}</p>
+                <p className="mt-3 text-sm leading-6 text-background/70">
+                  Enter this four-digit PIN on Manage team to rename, resize, manage members, or delete your team.
+                  The D211 code shown in Google Sheets is a separate team reference, not this PIN.
+                </p>
+                <p className="mt-3 text-xs font-bold text-background">Save this PIN somewhere private.</p>
+              </div>
+            ) : (
+              <p className="mx-auto mt-8 max-w-md rounded-2xl border border-foreground/10 bg-card p-5 text-sm leading-6 text-muted-foreground">
+                If you joined an existing team, ask its creator for the four-digit team management PIN.
+              </p>
+            )}
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Link href="/manage-team" data-testid="link-success-manage-team" className="rounded-full bg-primary px-5 py-3 text-sm font-bold text-primary-foreground">
+                Manage team
+              </Link>
+              <Link href="/dashboard" data-testid="link-success-dashboard" className="rounded-full bg-foreground px-5 py-3 text-sm font-bold text-background">
+                See the live board
+              </Link>
+              <Link href="/" data-testid="link-success-home" className="rounded-full border px-5 py-3 text-sm font-bold">
+                Back home
+              </Link>
+            </div>
+          </div>
+        </main>
+      </Shell>
+    );
+  }
+
+  return (
+    <Shell>
+      <PageIntro eyebrow="Claim your spot / 04" title="Put your name on the build.">
+        Registration closes Wednesday, March 31, 2027. It takes about two minutes, and you do not need a project idea to sign up.
+      </PageIntro>
+      <main className="px-5 py-16 lg:px-8 lg:py-24">
+        <form onSubmit={submit} className="mx-auto max-w-4xl">
+          <div className="grid gap-10 lg:grid-cols-[1fr_.7fr]">
+            <div className="space-y-8">
+              <FormSection label="About you">
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <Field label="Name" required value={form.name} onChange={(v) => update('name', v)} placeholder="Your full name" id="name" />
+                  <Field label="Email" required type="email" value={form.email} onChange={(v) => update('email', v)} placeholder="you@school.edu" id="email" />
+                  <SelectField label="School" required value={form.school} onChange={(v) => update('school', v)} id="school" options={schools} />
+                </div>
+              </FormSection>
+
+              <FormSection label="Your crew">
+                <div className="mb-5 flex rounded-xl bg-muted p-1">
+                  <button type="button" onClick={() => setTeamMode('join')} className={`flex-1 rounded-lg px-3 py-2 text-sm font-bold ${teamMode === 'join' ? 'bg-background shadow-sm' : 'text-muted-foreground'}`}>
+                    Join a team
+                  </button>
+                  <button type="button" onClick={() => setTeamMode('create')} className={`flex-1 rounded-lg px-3 py-2 text-sm font-bold ${teamMode === 'create' ? 'bg-background shadow-sm' : 'text-muted-foreground'}`}>
+                    Create a team
+                  </button>
+                </div>
+                {teamMode === 'create' ? (
+                  <div className="rounded-2xl border border-primary/30 bg-primary/5 p-5">
+                    <div className="grid gap-5 sm:grid-cols-[1fr_130px]">
+                      <Field label="Team name" required value={newTeamName} onChange={setNewTeamName} placeholder="e.g. Team Rocket" id="newTeamName" />
+                      <SelectField label="Max members" value={newTeamSize} onChange={setNewTeamSize} id="newTeamSize" options={['1', '2', '3', '4']} />
+                    </div>
+                    <button type="button" onClick={makeTeam} disabled={createTeam.isPending} className="mt-5 rounded-full bg-foreground px-4 py-2.5 text-sm font-bold text-background">
+                      {createTeam.isPending ? 'Creating…' : 'Create team'}
+                    </button>
+                  </div>
+                ) : (
+                  <div>
+                    {teams.isLoading ? (
+                      <LoadingCards count={2} />
+                    ) : teams.isError ? (
+                      <ErrorState retry={() => teams.refetch()} />
+                    ) : (
+                      <SelectField
+                        label="Team"
+                        required
+                        value={form.teamId ? String(form.teamId) : ''}
+                        onChange={(v) => update('teamId', Number(v))}
+                        id="team"
+                        options={teams.data?.filter((team) => team.available).map((team) => `${team.id}::${team.name} - ${team.memberCount}/${team.maxMembers}`) || []}
+                        optionValues={teams.data?.filter((team) => team.available).map((team) => String(team.id))}
+                      />
+                    )}
+                  </div>
+                )}
+                {hasPinForSelectedTeam && (
+                  <div role="status" className="mt-5 rounded-2xl border border-primary/30 bg-primary/10 p-5">
+                    <p className="mono text-[10px] uppercase tracking-[.18em] text-secondary">Four-digit team management PIN</p>
+                    <p className="mono mt-2 text-3xl font-bold tracking-[.2em] text-primary" data-testid="text-created-team-pin">{createdPin}</p>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                      Use this on Manage team. The D211 code in Google Sheets is a separate team reference and will not unlock these controls.
+                    </p>
+                  </div>
+                )}
+              </FormSection>
+
+              <FormSection label="Event details">
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <SelectField label="Experience level" value={form.experience} onChange={(v) => update('experience', v)} id="experience" options={['Just getting started', 'I have tried a few things', 'I build regularly', 'I am here to go further']} />
+                  <SelectField label="T-shirt size" required value={form.tShirtSize} onChange={(v) => update('tShirtSize', v)} id="tShirtSize" options={['Youth S', 'Youth M', 'Youth L', 'Adult S', 'Adult M', 'Adult L', 'Adult XL']} />
+                </div>
+              </FormSection>
+
+              <FormSection label="Make yourself comfortable">
+                <TextAreaField label="Dietary needs" value={form.dietaryNeeds || ''} onChange={(v) => update('dietaryNeeds', v)} placeholder="Let us know how to feed you well." id="dietaryNeeds" />
+              </FormSection>
+            </div>
+
+            <aside className="lg:pl-8">
+              <div className="sticky top-8 rounded-[1.5rem] bg-foreground p-6 text-background">
+                <Eyebrow color="text-primary">Before you hit send</Eyebrow>
+                <ul className="space-y-5 text-sm leading-6 text-background/65">
+                  <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-primary" />Registration is free for District 211 students.</li>
+                  <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-background/65" />No experience or project idea is required.</li>
+                  <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-primary" />Your shirt size helps us prepare your event swag.</li>
+                </ul>
+                {error && <p className="mt-6 rounded-xl bg-destructive/20 p-3 text-sm text-red-200" data-testid="status-registration-error">{error}</p>}
+                <button type="submit" disabled={create.isPending || !form.teamId} data-testid="button-submit-registration" className="group mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3.5 text-sm font-bold text-primary-foreground transition-transform hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-60">
+                  {create.isPending ? 'Saving registration…' : 'Submit registration'}
+                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+                </button>
+              </div>
+            </aside>
+          </div>
+        </form>
+      </main>
+    </Shell>
+  );
 }
 
 function FormSection({ label, children }: { label: string; children: React.ReactNode }) { return <section><h2 className="mono mb-5 text-[11px] uppercase tracking-[.18em] text-secondary">{label}</h2>{children}</section>; }
