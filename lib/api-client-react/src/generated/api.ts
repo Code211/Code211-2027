@@ -26,6 +26,8 @@ import type {
   DashboardSummary,
   ErrorResponse,
   HealthStatus,
+  OrganizerResetInput,
+  OrganizerResetResponse,
   RegistrationInput,
   RegistrationSubmissionResponse,
   ScheduleItem,
@@ -212,6 +214,77 @@ export const useCreateRegistration = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getCreateRegistrationMutationOptions(options));
+    }
+
+export const getResetOrganizerDataUrl = () => {
+
+
+
+
+  return `/api/organizer/reset`
+}
+
+/**
+ * @summary Permanently delete all registrations and teams (organizer only)
+ */
+export const resetOrganizerData = async (organizerResetInput: OrganizerResetInput, options?: RequestInit): Promise<OrganizerResetResponse> => {
+
+  return customFetch<OrganizerResetResponse>(getResetOrganizerDataUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(organizerResetInput)
+  }
+);}
+
+
+
+
+
+export const getResetOrganizerDataMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetOrganizerData>>, TError,{data: BodyType<OrganizerResetInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof resetOrganizerData>>, TError,{data: BodyType<OrganizerResetInput>}, TContext> => {
+
+const mutationKey = ['resetOrganizerData'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resetOrganizerData>>, {data: BodyType<OrganizerResetInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  resetOrganizerData(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResetOrganizerDataMutationResult = NonNullable<Awaited<ReturnType<typeof resetOrganizerData>>>
+    export type ResetOrganizerDataMutationBody = BodyType<OrganizerResetInput>
+    export type ResetOrganizerDataMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Permanently delete all registrations and teams (organizer only)
+ */
+export const useResetOrganizerData = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetOrganizerData>>, TError,{data: BodyType<OrganizerResetInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof resetOrganizerData>>,
+        TError,
+        {data: BodyType<OrganizerResetInput>},
+        TContext
+      > => {
+      return useMutation(getResetOrganizerDataMutationOptions(options));
     }
 
 export const getListTeamsUrl = () => {

@@ -45,6 +45,22 @@ export interface RegistrationSubmissionResponse {
   message: string;
 }
 
+export type OrganizerResetInputConfirmation = typeof OrganizerResetInputConfirmation[keyof typeof OrganizerResetInputConfirmation];
+
+
+export const OrganizerResetInputConfirmation = {
+  DELETE_ALL: 'DELETE ALL',
+} as const;
+
+export interface OrganizerResetInput {
+  confirmation: OrganizerResetInputConfirmation;
+}
+
+export interface OrganizerResetResponse {
+  deletedTeams: number;
+  deletedRegistrations: number;
+}
+
 export interface Team {
   id: number;
   name: string;
@@ -173,4 +189,6 @@ export interface DashboardSummary {
 }
 
 export type AdminKeyParameter = string;
+
+export type OrganizerResetKeyParameter = string;
 

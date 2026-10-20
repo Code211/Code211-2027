@@ -1,5 +1,5 @@
-import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
-import { useCreateRegistration, useCreateTeam, useDeleteTeam, useGetDashboardSummary, useListAnnouncements, useListTeams, useManageTeam, useRemoveTeamMember, useUpdateTeam } from '@workspace/api-client-react';
+import { QueryClient, QueryClientProvider, useMutation, useQueryClient } from '@tanstack/react-query';
+import { resetOrganizerData, useCreateRegistration, useCreateTeam, useDeleteTeam, useGetDashboardSummary, useListAnnouncements, useListTeams, useManageTeam, useRemoveTeamMember, useUpdateTeam } from '@workspace/api-client-react';
 import type { Announcement, RegistrationInput, TeamManagement } from '@workspace/api-client-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter';
@@ -435,9 +435,19 @@ function ManageTeam() {
   const unlock = useManageTeam();
   const updateTeam = useUpdateTeam();
   const removeMember = useRemoveTeamMember();
+  const organizerReset = useMutation({
+    mutationFn: (resetKey: string) => resetOrganizerData(
+      { confirmation: 'DELETE ALL' },
+      { headers: { 'x-organizer-reset-key': resetKey } },
+    ),
+  });
   const cache = useQueryClient();
   const [teamId, setTeamId] = useState('');
   const [pin, setPin] = useState('');
+  const [organizerResetKey, setOrganizerResetKey] = useState('');
+  const [organizerResetConfirmation, setOrganizerResetConfirmation] = useState('');
+  const [organizerResetError, setOrganizerResetError] = useState('');
+  const [organizerResetStatus, setOrganizerResetStatus] = useState('');
   const [management, setManagement] = useState<TeamManagement | null>(null);
   const [nameDraft, setNameDraft] = useState('');
   const [capacityDraft, setCapacityDraft] = useState('');
@@ -533,8 +543,32 @@ function ManageTeam() {
       },
     });
   };
+  const submitOrganizerReset = (event: React.FormEvent) => {
+    event.preventDefault();
+    setOrganizerResetError('');
+    setOrganizerResetStatus('');
+    if (organizerResetConfirmation !== 'DELETE ALL') {
+      setOrganizerResetError('Type DELETE ALL exactly to confirm the production reset.');
+      return;
+    }
+    organizerReset.mutate(organizerResetKey, {
+      onSuccess: (result) => {
+        setOrganizerResetKey('');
+        setOrganizerResetConfirmation('');
+        setOrganizerResetStatus(`Production reset complete: deleted ${result.deletedTeams} teams and ${result.deletedRegistrations} registrations. Existing Google Sheets rows were not changed.`);
+        setTeamId('');
+        setPin('');
+        setManagement(null);
+        setPendingAction(null);
+        invalidateTeamData();
+      },
+      onError: (error: any) => {
+        setOrganizerResetError(error?.data?.error || error?.response?.data?.error || 'The production reset failed. Check the key and try again.');
+      },
+    });
+  };
   const selectedTeam = teams.data?.find((team) => team.id === Number(teamId));
-  const busy = unlock.isPending || updateTeam.isPending || removeTeam.isPending || removeMember.isPending;
+  const busy = unlock.isPending || updateTeam.isPending || removeTeam.isPending || removeMember.isPending || organizerReset.isPending;
 
   return <Shell>
     <PageIntro eyebrow="Team admin / 06" title="Your team, under your control.">Use the four-digit PIN shown when your team was created to unlock its roster and settings.</PageIntro>
@@ -658,6 +692,56 @@ function ManageTeam() {
             </aside>
           </div>
         )}
+        <section className="mx-auto mt-10 max-w-4xl overflow-hidden rounded-3xl border border-destructive/30 bg-card shadow-[var(--shadow-sm)]" aria-labelledby="organizer-reset-title">
+          <div className="border-b border-destructive/20 bg-destructive/5 px-5 py-5 sm:px-7">
+            <div className="flex items-start gap-3">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive"><AlertTriangle className="size-5" /></div>
+              <div>
+                <p className="mono text-[10px] uppercase tracking-[.16em] text-destructive">Organizer only / production</p>
+                <h2 id="organizer-reset-title" className="display mt-1 text-2xl font-bold tracking-[-.04em]">Clear all teams and registrations</h2>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">This permanently deletes every team and registration in the production database, including registrations not assigned to a team. It does not delete historical Google Sheets rows, announcements, or schedule items. This cannot be undone.</p>
+              </div>
+            </div>
+          </div>
+          <form onSubmit={submitOrganizerReset} className="grid gap-4 px-5 py-6 sm:px-7 sm:py-7">
+            <label className="block">
+              <span className="mb-2 block text-sm font-bold">Organizer reset key</span>
+              <input
+                type="password"
+                autoComplete="current-password"
+                minLength={32}
+                required
+                value={organizerResetKey}
+                onChange={(event) => { setOrganizerResetKey(event.target.value); setOrganizerResetError(''); }}
+                placeholder="Enter the key saved in Replit Secrets"
+                aria-label="Organizer reset key"
+                className="h-12 w-full rounded-xl border border-foreground/15 bg-background px-4 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/15"
+              />
+              <span className="mt-2 block text-xs leading-5 text-muted-foreground">This separate key must be at least 32 characters and is checked only by the server.</span>
+            </label>
+            <label className="block">
+              <span className="mb-2 block text-sm font-bold">Type DELETE ALL to confirm</span>
+              <input
+                type="text"
+                autoComplete="off"
+                required
+                value={organizerResetConfirmation}
+                onChange={(event) => { setOrganizerResetConfirmation(event.target.value); setOrganizerResetError(''); }}
+                placeholder="DELETE ALL"
+                aria-label="Type DELETE ALL to confirm"
+                className="h-12 w-full rounded-xl border border-foreground/15 bg-background px-4 font-mono text-sm tracking-[.08em] outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/15"
+              />
+            </label>
+            {organizerResetError && <p className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" role="alert">{organizerResetError}</p>}
+            {organizerResetStatus && <p className="rounded-xl border border-primary/25 bg-primary/10 p-3 text-sm font-semibold" role="status">{organizerResetStatus}</p>}
+            <div className="flex flex-col justify-between gap-3 border-t border-foreground/10 pt-4 sm:flex-row sm:items-center">
+              <p className="text-xs leading-5 text-muted-foreground">The reset endpoint rejects requests from the development preview. Use this control only on the published production site.</p>
+              <button type="submit" disabled={organizerReset.isPending || organizerResetKey.length < 32 || organizerResetConfirmation !== 'DELETE ALL'} data-testid="button-organizer-reset" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-destructive px-4 py-3 text-xs font-bold text-destructive-foreground transition hover:bg-destructive/90 disabled:cursor-not-allowed disabled:opacity-50">
+                <Trash2 className="size-4" />{organizerReset.isPending ? 'Clearing production data…' : 'Permanently clear all'}
+              </button>
+            </div>
+          </form>
+        </section>
       </div>
     </main>
     {pendingAction && management && (

@@ -20,6 +20,8 @@ tags:
     description: Registration dashboard summary
   - name: teams
     description: Team signup and PIN-managed team operations
+  - name: organizer
+    description: Protected organizer-only data operations
 paths:
   /healthz:
     get:
@@ -54,6 +56,44 @@ paths:
                 $ref: "#/components/schemas/RegistrationSubmissionResponse"
         "400":
           description: Invalid registration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /organizer/reset:
+    post:
+      operationId: resetOrganizerData
+      tags: [organizer]
+      summary: Permanently delete all registrations and teams (organizer only)
+      parameters:
+        - $ref: "#/components/parameters/OrganizerResetKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrganizerResetInput"
+      responses:
+        "200":
+          description: All registrations and teams were deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganizerResetResponse"
+        "400":
+          description: Required confirmation was incorrect
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Organizer reset key was incorrect
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Organizer reset is not configured
           content:
             application/json:
               schema:
@@ -378,6 +418,12 @@ components:
       required: true
       schema:
         type: string
+    OrganizerResetKey:
+      name: x-organizer-reset-key
+      in: header
+      required: true
+      schema:
+        type: string
   schemas:
     HealthStatus:
       type: object
@@ -431,6 +477,21 @@ components:
       required:
         - success
         - message
+    OrganizerResetInput:
+      type: object
+      properties:
+        confirmation:
+          type: string
+          enum: ["DELETE ALL"]
+      required: [confirmation]
+    OrganizerResetResponse:
+      type: object
+      properties:
+        deletedTeams:
+          type: integer
+        deletedRegistrations:
+          type: integer
+      required: [deletedTeams, deletedRegistrations]
     Team:
       type: object
       properties:

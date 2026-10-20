@@ -44,6 +44,23 @@ export const CreateRegistrationResponse = zod.object({
 
 
 /**
+ * @summary Permanently delete all registrations and teams (organizer only)
+ */
+export const ResetOrganizerDataHeader = zod.object({
+  "x-organizer-reset-key": zod.string()
+})
+
+export const ResetOrganizerDataBody = zod.object({
+  "confirmation": zod.enum(['DELETE ALL'])
+})
+
+export const ResetOrganizerDataResponse = zod.object({
+  "deletedTeams": zod.number(),
+  "deletedRegistrations": zod.number()
+})
+
+
+/**
  * @summary List teams and current capacity
  */
 export const listTeamsResponseMaxMembersMax = 4;
