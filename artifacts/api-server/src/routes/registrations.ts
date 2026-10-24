@@ -264,7 +264,7 @@ router.delete("/teams/:id/members/:registrationId", async (req, res): Promise<vo
     return;
   }
   try {
-    await db.transaction(async (tx) => {
+    const teamWasDeleted = await db.transaction(async (tx) => {
       const [team] = await tx
         .select({ id: teamsTable.id, deletionPin: teamsTable.deletionPin })
         .from(teamsTable)
@@ -277,7 +277,15 @@ router.delete("/teams/:id/members/:registrationId", async (req, res): Promise<vo
         .where(and(eq(registrationsTable.id, registrationId), eq(registrationsTable.teamId, teamId)))
         .returning({ id: registrationsTable.id });
       if (!removed) throw Object.assign(new Error("That registration is not on this team."), { statusCode: 404 });
+      const [{ memberCount }] = await tx
+        .select({ memberCount: count() })
+        .from(registrationsTable)
+        .where(eq(registrationsTable.teamId, teamId));
+      if (Number(memberCount) > 0) return false;
+      await tx.delete(teamsTable).where(eq(teamsTable.id, teamId));
+      return true;
     });
+    req.log.info({ teamId, teamWasDeleted }, "Team member removed");
     res.status(204).send();
   } catch (error) {
     const statusCode = typeof error === "object" && error && "statusCode" in error && typeof error.statusCode === "number" ? error.statusCode : 500;

@@ -18,7 +18,7 @@ router.post("/organizer/reset", async (req, res): Promise<void> => {
   const configuredKey = process.env.ORGANIZER_RESET_SECRET;
   if (!configuredKey || Buffer.byteLength(configuredKey, "utf8") < 32) {
     req.log.error("ORGANIZER_RESET_SECRET is missing or shorter than 32 characters");
-    res.status(503).json({ error: "Organizer reset is not configured. Contact the site administrator." });
+    res.status(503).json({ error: "The organizer reset key is missing or shorter than 32 characters in this deployment. Check Replit Secrets and republish." });
     return;
   }
 

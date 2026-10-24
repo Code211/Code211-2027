@@ -529,11 +529,19 @@ function ManageTeam() {
       data: { deletionPin: pin },
     }, {
       onSuccess: () => {
-        setManagement((current) => current ? {
-          ...current,
-          members: current.members.filter((member) => member.registrationId !== pendingAction.registrationId),
-        } : current);
-        setMessage(`${pendingAction.name} was removed from the team. Their registration remains on file.`);
+        const wasLastMember = management.members.length === 1;
+        if (wasLastMember) {
+          setManagement(null);
+          setTeamId('');
+          setPin('');
+          setMessage(`${pendingAction.name} was removed. The now-empty team was deleted; their registration remains on file.`);
+        } else {
+          setManagement((current) => current ? {
+            ...current,
+            members: current.members.filter((member) => member.registrationId !== pendingAction.registrationId),
+          } : current);
+          setMessage(`${pendingAction.name} was removed from the team. Their registration remains on file.`);
+        }
         setPendingAction(null);
         invalidateTeamData();
       },
@@ -699,7 +707,7 @@ function ManageTeam() {
               <div>
                 <p className="mono text-[10px] uppercase tracking-[.16em] text-destructive">Organizer only / production</p>
                 <h2 id="organizer-reset-title" className="display mt-1 text-2xl font-bold tracking-[-.04em]">Clear all teams and registrations</h2>
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">This permanently deletes every team and registration in the production database, including registrations not assigned to a team. It does not delete historical Google Sheets rows, announcements, or schedule items. This cannot be undone.</p>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">This permanently removes all teams and registrations from the database.</p>
               </div>
             </div>
           </div>
