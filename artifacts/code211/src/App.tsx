@@ -286,7 +286,7 @@ function Register() {
                 <p className="mono mt-3 text-4xl font-bold tracking-[.2em] text-primary" data-testid="text-registration-team-pin">{createdPin}</p>
                 <p className="mt-3 text-sm leading-6 text-background/70">
                   Enter this four-digit PIN on Manage team to rename, resize, manage members, or delete your team.
-                  The D211 code shown in Google Sheets is a separate team reference, not this PIN.
+                  This PIN is also included in the organizers' Google Sheet.
                 </p>
                 <p className="mt-3 text-xs font-bold text-background">Save this PIN somewhere private.</p>
               </div>
@@ -372,7 +372,7 @@ function Register() {
                     <p className="mono text-[10px] uppercase tracking-[.18em] text-secondary">Four-digit team management PIN</p>
                     <p className="mono mt-2 text-3xl font-bold tracking-[.2em] text-primary" data-testid="text-created-team-pin">{createdPin}</p>
                     <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                      Use this on Manage team. The D211 code in Google Sheets is a separate team reference and will not unlock these controls.
+                      Use this on Manage team. The four-digit PIN is also included in the organizers' Google Sheet.
                     </p>
                   </div>
                 )}

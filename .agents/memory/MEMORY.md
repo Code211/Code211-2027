@@ -1,2 +1,2 @@
 - [Netlify data adapter](netlify-data-adapter.md) — preview and production use different server paths but preserve one frontend API shape.
-- [Registration and teams](registration-delivery.md) — Postgres is canonical; removing a team's final member deletes the empty team but keeps their registration.
+- [Registration and teams](registration-delivery.md) — Postgres is canonical; Google Sheets receives the four-digit team PIN by organizer choice.

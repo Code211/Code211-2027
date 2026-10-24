@@ -32,10 +32,10 @@ router.post("/registrations", async (req, res): Promise<void> => {
   }
 
   try {
-    let registeredTeam: { id: number; name: string; maxMembers: number } | undefined;
+    let registeredTeam: { id: number; name: string; maxMembers: number; deletionPin: string } | undefined;
     await db.transaction(async (tx) => {
       const [team] = await tx
-        .select({ id: teamsTable.id, name: teamsTable.name, maxMembers: teamsTable.maxMembers })
+        .select({ id: teamsTable.id, name: teamsTable.name, maxMembers: teamsTable.maxMembers, deletionPin: teamsTable.deletionPin })
         .from(teamsTable)
         .where(eq(teamsTable.id, parsed.data.teamId as number))
         .for("update");
@@ -79,7 +79,7 @@ router.post("/registrations", async (req, res): Promise<void> => {
           email: parsed.data.email,
           teamName: registeredTeam?.name ?? "",
           teamSize: registeredTeam?.maxMembers ?? 1,
-          teamCode: registeredTeam ? `D211-${String(registeredTeam.id).padStart(6, "0")}` : "",
+          teamCode: registeredTeam?.deletionPin ?? "",
           experience: parsed.data.experience,
           tShirtSize: parsed.data.tShirtSize,
           dietaryNeeds: parsed.data.dietaryNeeds ?? "",
