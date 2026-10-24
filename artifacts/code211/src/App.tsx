@@ -555,6 +555,10 @@ function ManageTeam() {
     event.preventDefault();
     setOrganizerResetError('');
     setOrganizerResetStatus('');
+    if (organizerResetKey.length < 32) {
+      setOrganizerResetError('Enter the organizer reset key from Replit Secrets. It must be at least 32 characters.');
+      return;
+    }
     if (organizerResetConfirmation !== 'DELETE ALL') {
       setOrganizerResetError('Type DELETE ALL exactly to confirm the production reset.');
       return;
@@ -716,9 +720,7 @@ function ManageTeam() {
               <span className="mb-2 block text-sm font-bold">Organizer reset key</span>
               <input
                 type="password"
-                autoComplete="current-password"
-                minLength={32}
-                required
+                autoComplete="off"
                 value={organizerResetKey}
                 onChange={(event) => { setOrganizerResetKey(event.target.value); setOrganizerResetError(''); }}
                 placeholder="Enter the key saved in Replit Secrets"
@@ -732,7 +734,6 @@ function ManageTeam() {
               <input
                 type="text"
                 autoComplete="off"
-                required
                 value={organizerResetConfirmation}
                 onChange={(event) => { setOrganizerResetConfirmation(event.target.value); setOrganizerResetError(''); }}
                 placeholder="DELETE ALL"
@@ -744,7 +745,7 @@ function ManageTeam() {
             {organizerResetStatus && <p className="rounded-xl border border-primary/25 bg-primary/10 p-3 text-sm font-semibold" role="status">{organizerResetStatus}</p>}
             <div className="flex flex-col justify-between gap-3 border-t border-foreground/10 pt-4 sm:flex-row sm:items-center">
               <p className="text-xs leading-5 text-muted-foreground">The reset endpoint rejects requests from the development preview. Use this control only on the published production site.</p>
-              <button type="submit" disabled={organizerReset.isPending || organizerResetKey.length < 32 || organizerResetConfirmation !== 'DELETE ALL'} data-testid="button-organizer-reset" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-destructive px-4 py-3 text-xs font-bold text-destructive-foreground transition hover:bg-destructive/90 disabled:cursor-not-allowed disabled:opacity-50">
+              <button type="submit" disabled={organizerReset.isPending} data-testid="button-organizer-reset" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-destructive px-4 py-3 text-xs font-bold text-destructive-foreground transition hover:bg-destructive/90 disabled:cursor-not-allowed disabled:opacity-50">
                 <Trash2 className="size-4" />{organizerReset.isPending ? 'Clearing production data…' : 'Permanently clear all'}
               </button>
             </div>
